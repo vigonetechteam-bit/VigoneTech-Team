@@ -1,43 +1,47 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <title>LorenzoOS - Homepage</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
+        /* TEMA SCURO (DEFAULT) */
         :root {
-            --bg: #f8fafc;
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --card-hover: #ffffff;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --primary-light: rgba(37, 99, 235, 0.1);
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: rgba(226, 232, 240, 0.8);
-            --radius-lg: 16px;
-            --radius-md: 10px;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
-            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+            --bg-base: #0a0c10;
+            --bg-overlay: rgba(10, 12, 16, 0.78);
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-glow: rgba(59, 130, 246, 0.45);
+            --accent: #8b5cf6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(18, 24, 38, 0.72);
+            --card-hover: rgba(30, 41, 59, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-hover: rgba(255, 255, 255, 0.25);
+            --header-bg: rgba(10, 12, 16, 0.85);
+            --modal-bg: rgba(15, 20, 32, 0.95);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --particle-color: rgba(139, 92, 246, 0.4);
+            --particle-line: rgba(59, 130, 246, 0.12);
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg: #0f172a;
-                --card-bg: rgba(30, 41, 59, 0.75);
-                --card-hover: #1e293b;
-                --primary: #60a5fa;
-                --primary-hover: #93c5fd;
-                --primary-light: rgba(96, 165, 250, 0.15);
-                --text: #f8fafc;
-                --muted: #94a3b8;
-                --border: rgba(51, 65, 85, 0.6);
-                --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
-                --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
-                --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
-            }
+        /* TEMA CHIARO */
+        [data-theme="light"] {
+            --bg-base: #f0f4f9;
+            --bg-overlay: rgba(240, 244, 249, 0.78);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --glass-bg: rgba(255, 255, 255, 0.86);
+            --card-hover: #ffffff;
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-hover: rgba(0, 0, 0, 0.18);
+            --header-bg: rgba(255, 255, 255, 0.92);
+            --modal-bg: rgba(255, 255, 255, 0.96);
+            --particle-color: rgba(37, 99, 235, 0.3);
+            --particle-line: rgba(124, 58, 237, 0.15);
         }
 
         * {
@@ -48,35 +52,72 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            background-color: var(--bg-base);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             line-height: 1.6;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        /* BARRA DI AVANZAMENTO LETTURA */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 10002;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: width 0.1s ease-out;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
         }
 
         /* HEADER */
         header {
-            background: var(--card-bg);
-            border-bottom: 1px solid var(--border);
-            padding: 16px 32px;
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 14px 32px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 12px;
         }
 
         .header-brand {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
+        }
+
+        .logo-wrapper {
+            position: relative;
+        }
+
+        .logo-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            z-index: -1;
+            filter: blur(6px);
+            opacity: 0.75;
         }
 
         header img {
@@ -84,61 +125,343 @@
             height: 44px;
             border-radius: var(--radius-md);
             object-fit: cover;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--glass-border);
+            display: block;
         }
 
         header h1 {
             font-size: 20px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--text-main) 20%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         header p {
             font-size: 13px;
-            color: var(--muted);
+            color: var(--text-muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            flex-wrap: wrap;
         }
 
         .back-portal {
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
-            color: var(--muted);
+            color: var(--text-main);
             padding: 8px 14px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .back-portal:hover {
-            background: var(--border);
-            color: var(--text);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .search-trigger-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .search-trigger-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .kbd-shortcut {
+            background: rgba(128, 128, 128, 0.2);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .icon-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1) rotate(8deg);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .icon-btn.xmas-active {
+            background: rgba(220, 38, 38, 0.25);
+            border-color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+
+        /* SELETTORE COLORE ACCENTO POPOVER */
+        .accent-picker-menu {
+            position: absolute;
+            top: 48px;
+            right: 45px;
+            background: var(--modal-bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px;
+            border-radius: 16px;
+            display: none;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(16px);
+            z-index: 200;
+        }
+
+        .accent-picker-menu.open {
+            display: flex;
+            animation: cardFadeIn 0.2s ease;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .swatch:hover { transform: scale(1.25); }
+
+        /* NOTIFICHE TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--modal-bg);
+            border: 1px solid var(--primary);
+            color: var(--text-main);
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.35), 0 0 15px var(--primary-glow);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInLeft 0.3s ease forwards;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* COMMAND PALETTE OVERLAY */
+        .cmd-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .cmd-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .cmd-modal {
+            width: 92%;
+            max-width: 580px;
+            background: var(--modal-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 30px var(--primary-glow);
+            overflow: hidden;
+        }
+
+        .cmd-input-wrapper {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            gap: 12px;
+        }
+
+        .cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .cmd-results {
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .cmd-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            color: var(--text-main);
+        }
+
+        .cmd-item:hover, .cmd-item.selected { background: rgba(59, 130, 246, 0.18); }
+        .cmd-item-left { display: flex; align-items: center; gap: 12px; }
+        .cmd-item-icon {
+            font-size: 20px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+        }
+        .cmd-item-title { font-weight: 600; font-size: 14px; }
+        .cmd-item-desc { font-size: 12px; color: var(--text-muted); }
+        .cmd-item-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .cmd-footer {
+            padding: 10px 18px;
+            border-top: 1px solid var(--glass-border);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* LUCINE DI NATALE */
+        .christmas-lights {
+            display: none;
+            position: fixed;
+            top: 72px;
+            left: 0;
+            width: 100%;
+            z-index: 99;
+            pointer-events: none;
+            justify-content: space-around;
+            padding: 0 10px;
+            overflow: hidden;
+        }
+
+        body.christmas-mode .christmas-lights { display: flex; }
+
+        .light-bulb {
+            width: 12px;
+            height: 20px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: twinkle 1.5s infinite alternate;
+        }
+
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .light-bulb:nth-child(4n+1) { background: #ff3b30; box-shadow: 0 4px 14px #ff3b30; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #34c759; box-shadow: 0 4px 14px #34c759; animation-delay: 0.4s; }
+        .light-bulb:nth-child(4n+3) { background: #ffcc00; box-shadow: 0 4px 14px #ffcc00; animation-delay: 0.8s; }
+        .light-bulb:nth-child(4n+4) { background: #007aff; box-shadow: 0 4px 14px #007aff; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
         }
 
         /* PAGE LAYOUT */
         .page {
-            max-width: 1100px;
+            max-width: 1120px;
             width: 100%;
-            margin: 40px auto;
+            margin: 36px auto;
             padding: 0 20px;
             display: grid;
             grid-template-columns: 240px 1fr;
-            gap: 32px;
+            gap: 28px;
             flex: 1;
+            position: relative;
+            z-index: 1;
         }
 
         /* NAVIGATION */
         nav {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
             padding: 20px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             align-self: start;
             position: sticky;
-            top: 100px;
+            top: 96px;
         }
 
         nav h2 {
@@ -146,7 +469,7 @@
             text-transform: uppercase;
             letter-spacing: 0.08em;
             margin-bottom: 12px;
-            color: var(--muted);
+            color: var(--text-muted);
             font-weight: 700;
         }
 
@@ -162,60 +485,77 @@
             text-decoration: none;
             font-size: 14px;
             font-weight: 500;
-            color: var(--text);
+            color: var(--text-main);
             border-radius: var(--radius-md);
             transition: all 0.2s ease;
         }
 
         nav a:hover {
-            background: var(--border);
+            background: rgba(128, 128, 128, 0.14);
         }
 
         nav a.active {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
             color: #ffffff;
             font-weight: 600;
-            box-shadow: var(--shadow-sm);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            nav a.active {
-                color: #0f172a;
-            }
+            box-shadow: 0 4px 14px var(--primary-glow);
         }
 
         /* MAIN CONTENT */
         main {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
             padding: 32px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .live-greeting-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+            margin-right: 8px;
+        }
+
+        .live-clock {
+            font-family: monospace;
+            color: var(--text-main);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1px 7px;
+            border-radius: 6px;
         }
 
         main h2 {
             font-size: 26px;
-            font-weight: 700;
-            margin-bottom: 16px;
+            font-weight: 800;
+            margin-bottom: 14px;
             letter-spacing: -0.02em;
         }
 
         main p {
             font-size: 15px;
-            color: var(--text);
-            opacity: 0.9;
+            color: var(--text-main);
+            opacity: 0.92;
         }
 
         .badge {
             display: inline-block;
             padding: 4px 12px;
             border-radius: 999px;
-            background: var(--primary-light);
+            background: rgba(59, 130, 246, 0.15);
             color: var(--primary);
+            border: 1px solid var(--glass-border);
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 12px;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -227,38 +567,46 @@
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 16px;
             margin-top: 24px;
+            perspective: 1000px;
         }
 
         .feature-card {
             background: var(--card-hover);
-            border: 1px solid var(--border);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-md);
             padding: 18px;
-            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.2), 0 0 16px var(--primary-glow);
         }
 
         .feature-card h4 {
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 6px;
             color: var(--primary);
         }
 
         .feature-card p {
             font-size: 13px;
-            color: var(--muted);
+            color: var(--text-muted);
         }
 
         /* SECTION */
         .section {
             margin-top: 36px;
             padding-top: 28px;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid var(--glass-border);
         }
 
         .section h3 {
             font-size: 20px;
-            font-weight: 600;
+            font-weight: 700;
             margin-bottom: 10px;
         }
 
@@ -280,46 +628,67 @@
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
-            border: 1px solid var(--border);
-            color: var(--text);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
             background: var(--card-hover);
             transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
         }
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
         }
 
         .btn.primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: #ffffff;
             border-color: transparent;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .btn.primary {
-                color: #0f172a;
-            }
+            box-shadow: 0 6px 18px var(--primary-glow);
         }
 
         .btn.primary:hover {
-            filter: brightness(1.1);
+            filter: brightness(1.08);
         }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            backdrop-filter: blur(8px);
+            z-index: 98;
+            transition: all 0.3s;
+        }
+
+        .back-to-top:hover { border-color: var(--primary); transform: translateY(-3px); }
 
         /* FOOTER */
         footer {
             text-align: center;
             font-size: 13px;
-            color: var(--muted);
+            color: var(--text-muted);
             padding: 24px 20px;
             margin-top: auto;
-            border-top: 1px solid var(--border);
-            background: var(--card-bg);
+            border-top: 1px solid var(--glass-border);
+            background: var(--header-bg);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
+            position: relative;
+            z-index: 1;
         }
+
+        .secret-egg { background: transparent; border: none; cursor: pointer; opacity: 0.2; margin-left: 6px; color: inherit; }
+        .secret-egg:hover { opacity: 1; transform: scale(1.3); }
 
         /* RESPONSIVE DESIGN */
         @media (max-width: 768px) {
@@ -333,11 +702,15 @@
             }
 
             header {
-                padding: 14px 20px;
+                padding: 14px 16px;
+            }
+
+            .kbd-shortcut {
+                display: none;
             }
 
             main {
-                padding: 24px;
+                padding: 22px;
             }
 
             .button-row {
@@ -353,15 +726,63 @@
 
 <body>
 
+<!-- BARRA AVANZAMENTO LETTURA -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- CONTENITORE NOTIFICHE TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- COMMAND PALETTE (CTRL+K) -->
+<div class="cmd-overlay" id="cmdOverlay" onclick="closeCmdOnBackdrop(event)">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Ricerca rapida LorenzoOS">
+        <div class="cmd-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="cmdInput" class="cmd-input" placeholder="Cerca sezioni LorenzoOS o comandi (es. ISO, Changelog, Natale)..." autocomplete="off">
+            <span class="kbd-shortcut">ESC</span>
+        </div>
+        <div class="cmd-results" id="cmdResults"></div>
+        <div class="cmd-footer">
+            <span>↑↓ per navigare · Invio per aprire</span>
+            <span>LorenzoOS Launcher</span>
+        </div>
+    </div>
+</div>
+
+<!-- FILO DI LUCINE NATALIZIE -->
+<div class="christmas-lights" id="xmasLights" aria-hidden="true"></div>
+
+<canvas id="bgCanvas"></canvas>
+
     <header>
         <div class="header-brand">
-            <img src="logo2.png" alt="Logo LorenzoOS" onerror="this.src='https://via.placeholder.com/44'">
+            <div class="logo-wrapper">
+                <img src="logo2.png" alt="Logo LorenzoOS" onerror="this.src='https://via.placeholder.com/44'">
+            </div>
             <div>
                 <h1>LorenzoOS</h1>
                 <p>Homepage del progetto · by LoreTnani</p>
             </div>
         </div>
-        <a href="index.html" class="back-portal">← Portale</a>
+        <div class="header-controls">
+            <a href="index.html" class="back-portal">← Portale</a>
+            <button class="search-trigger-btn" onclick="openCmdPalette()" title="Ricerca rapida (Ctrl+K)">
+                <span>🔍 Cerca...</span>
+                <span class="kbd-shortcut">Ctrl K</span>
+            </button>
+            <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Attiva/disattiva effetti sonori" title="Effetti Sonori">🔇</button>
+            <button class="icon-btn" id="accentBtn" onclick="toggleAccentMenu()" aria-label="Cambia colore tema" title="Colore Accento">🎨</button>
+            <button class="icon-btn" id="xmasBtn" onclick="toggleChristmas()" aria-label="Attiva/disattiva modalità Natale" title="Modalità Natale">🎄</button>
+            <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Cambia tema chiaro/scuro" title="Cambia Tema">🌙</button>
+
+            <!-- MENU COLORI ACCENTO -->
+            <div class="accent-picker-menu" id="accentMenu">
+                <button class="swatch" style="background:#3b82f6;" onclick="setAccent('#3b82f6', '#2563eb', '#8b5cf6', 'Blu Tech')" title="Blu Tech"></button>
+                <button class="swatch" style="background:#10b981;" onclick="setAccent('#10b981', '#059669', '#06b6d4', 'Smeraldo')" title="Smeraldo"></button>
+                <button class="swatch" style="background:#a855f7;" onclick="setAccent('#a855f7', '#7e22ce', '#ec4899', 'Viola Cyber')" title="Viola Cyber"></button>
+                <button class="swatch" style="background:#f59e0b;" onclick="setAccent('#f59e0b', '#d97706', '#ef4444', 'Ambra Solar')" title="Ambra Solar"></button>
+                <button class="swatch" style="background:#ef4444;" onclick="setAccent('#ef4444', '#dc2626', '#f97316', 'Rosso Fuoco')" title="Rosso Fuoco"></button>
+            </div>
+        </div>
     </header>
 
     <div class="page">
@@ -375,7 +796,13 @@
         </nav>
 
         <main>
-            <span class="badge">Progetto Open OS</span>
+            <div>
+                <span class="live-greeting-pill">
+                    <span id="dynamicGreeting">💻 Benvenuto su LorenzoOS</span>
+                    <span class="live-clock" id="liveClock">00:00:00</span>
+                </span>
+                <span class="badge">Progetto Open OS</span>
+            </div>
             <h2>Benvenuto su LorenzoOS</h2>
             <p>
                 LorenzoOS è nato nell’aprile 2026 dalla curiosità e dalla voglia di esplorare il mondo della programmazione e dell’architettura dei sistemi operativi.
@@ -384,15 +811,15 @@
             </p>
 
             <div class="features-grid">
-                <div class="feature-card">
+                <div class="feature-card" onclick="notifyFeature('Leggero', 'Richiede solo 32MB di RAM su architettura x86.')">
                     <h4>Leggero</h4>
-                    <p>Eseguibile con soli 32MB di RAM su qualsiasi architettura x86.</p>
+                    <p>Eseguibile con meno di 16MB di RAM su qualsiasi architettura x86.</p>
                 </div>
-                <div class="feature-card">
+                <div class="feature-card" onclick="notifyFeature('Live OS', 'Avvio rapido e supporto rimovibile dopo il caricamento.')">
                     <h4>Live OS</h4>
-                    <p>Funziona direttamente da ISO senza intaccare i tuoi dischi rigidi.</p>
+                    <p>Funziona subito da ISO senza lasciare tracce sui tuoi dischi. E una volta caricato in memoria, puoi anche rimuovere il supporto da cui hai avviato LorenzoOS!</p>
                 </div>
-                <div class="feature-card">
+                <div class="feature-card" onclick="notifyFeature('Retro-Modern UI', 'Shell e ambiente desktop dal carattere retrò e moderno.')">
                     <h4>Retro-Modern UI</h4>
                     <p>Unisce l'essenzialità dei sistemi retrò a un'interfaccia chiara e intuitiva.</p>
                 </div>
@@ -420,9 +847,495 @@
         </main>
     </div>
 
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()" aria-label="Torna in alto">↑</button>
+
     <footer>
         © 2026 · LorenzoOS · LoreTnani
+        <button class="secret-egg" onclick="triggerSecret()" title="Secret" aria-label="Secret Egg">💿</button>
     </footer>
+
+<script>
+    // --- NOTIFICHE TOAST ---
+    function showToast(message, icon = '✨') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-20px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 2600);
+    }
+
+    function notifyFeature(title, detail) {
+        playTone(640, 0.06);
+        showToast(`${title}: ${detail}`, '💡');
+    }
+
+    // --- EFFETTI SONORI SINTETIZZATI (WEB AUDIO API) ---
+    let soundEnabled = localStorage.getItem('vt_sound') === '1';
+    const soundBtn = document.getElementById('soundBtn');
+    let audioCtx = null;
+
+    function updateSoundIcon() {
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+
+    function playTone(freq = 520, duration = 0.07, type = 'sine') {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('vt_sound', soundEnabled ? '1' : '0');
+        updateSoundIcon();
+        if (soundEnabled) {
+            playTone(660, 0.1);
+            showToast('Effetti sonori attivati', '🔊');
+        } else {
+            showToast('Effetti sonori disattivati', '🔇');
+        }
+    }
+
+    // --- OROLOGIO LIVE E SALUTO DINAMICO ---
+    function updateClockAndGreeting() {
+        const now = new Date();
+        const hours = now.getHours();
+        const greetingEl = document.getElementById('dynamicGreeting');
+        const clockEl = document.getElementById('liveClock');
+
+        let greet = '💻 Benvenuto su LorenzoOS';
+        if (hours >= 5 && hours < 12) greet = '☀️ Buongiorno · LorenzoOS';
+        else if (hours >= 12 && hours < 18) greet = '🌤️ Buon pomeriggio · LorenzoOS';
+        else greet = '🌙 Buonasera · LorenzoOS';
+
+        greetingEl.textContent = greet;
+        clockEl.textContent = now.toLocaleTimeString('it-IT');
+    }
+    setInterval(updateClockAndGreeting, 1000);
+    updateClockAndGreeting();
+
+    // --- SELETTORE COLORE ACCENTO ---
+    const accentMenu = document.getElementById('accentMenu');
+    function toggleAccentMenu() {
+        playTone(580, 0.06);
+        accentMenu.classList.toggle('open');
+    }
+
+    function setAccent(primary, primaryDark, accent, name, silent = false) {
+        const root = document.documentElement;
+        root.style.setProperty('--primary', primary);
+        root.style.setProperty('--primary-dark', primaryDark);
+        root.style.setProperty('--accent', accent);
+        root.style.setProperty('--primary-glow', primary + '73');
+        localStorage.setItem('vt_accent', JSON.stringify({ primary, primaryDark, accent, name }));
+        accentMenu.classList.remove('open');
+        if (!silent) {
+            playTone(740, 0.08);
+            showToast(`Colore tema: ${name}`, '🎨');
+        }
+    }
+
+    const savedAccent = JSON.parse(localStorage.getItem('vt_accent') || 'null');
+    if (savedAccent) {
+        setAccent(savedAccent.primary, savedAccent.primaryDark, savedAccent.accent, savedAccent.name, true);
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#accentBtn') && !e.target.closest('#accentMenu')) {
+            accentMenu.classList.remove('open');
+        }
+    });
+
+    // --- GESTIONE TEMA CHIARO/SCURO ---
+    const htmlElem = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+
+    function applyTheme(theme) {
+        htmlElem.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    }
+
+    const savedTheme = localStorage.getItem('vt_theme');
+    if (savedTheme) {
+        applyTheme(savedTheme);
+    } else {
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(systemPrefersDark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+        const currentTheme = htmlElem.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(newTheme);
+        localStorage.setItem('vt_theme', newTheme);
+        playTone(500, 0.07);
+        showToast(newTheme === 'dark' ? 'Tema Scuro attivato' : 'Tema Chiaro attivato', newTheme === 'dark' ? '🌙' : '☀️');
+    }
+
+    // --- GESTIONE MODALITÀ NATALE ---
+    let isChristmasMode = false;
+    const xmasBtn = document.getElementById('xmasBtn');
+    const xmasLightsContainer = document.getElementById('xmasLights');
+
+    function buildChristmasLights() {
+        xmasLightsContainer.innerHTML = '';
+        const count = Math.floor(window.innerWidth / 45);
+        for (let i = 0; i < count; i++) {
+            const bulb = document.createElement('div');
+            bulb.className = 'light-bulb';
+            xmasLightsContainer.appendChild(bulb);
+        }
+    }
+    buildChristmasLights();
+
+    function applyChristmasMode(active, silent = false) {
+        isChristmasMode = active;
+        document.body.classList.toggle('christmas-mode', active);
+        xmasBtn.classList.toggle('xmas-active', active);
+        initParticles();
+        if (!silent) {
+            playTone(active ? 784 : 392, 0.1);
+            showToast(active ? 'Modalità Natale attivata! ❄️' : 'Modalità Natale disattivata', '🎄');
+        }
+    }
+
+    function toggleChristmas() {
+        const nextState = !isChristmasMode;
+        applyChristmasMode(nextState);
+        localStorage.setItem('vt_xmas', nextState ? '1' : '0');
+    }
+
+    // --- COMMAND PALETTE (CTRL + K) ---
+    const cmdOverlay = document.getElementById('cmdOverlay');
+    const cmdInput = document.getElementById('cmdInput');
+    const cmdResults = document.getElementById('cmdResults');
+    let selectedCmdIndex = 0;
+    let filteredCommands = [];
+
+    function getCommandItems() {
+        return [
+            {
+                title: 'Download ISO LorenzoOS',
+                desc: 'Scarica l’immagine ISO da avviare in VM o emulatore',
+                icon: '💿',
+                tag: 'Download',
+                action: () => { window.location.href = 'download2.html'; }
+            },
+            {
+                title: 'Changelog LorenzoOS',
+                desc: 'Consulta le novità e le versioni del sistema operativo',
+                icon: '📝',
+                tag: 'Versioni',
+                action: () => { window.location.href = 'changelog2.html'; }
+            },
+            {
+                title: 'Guida all’installazione',
+                desc: 'Apri il file guide2.txt con le istruzioni',
+                icon: '📄',
+                tag: 'Guida',
+                action: () => { window.location.href = 'guide2.txt'; }
+            },
+            {
+                title: 'Requisiti di sistema',
+                desc: 'Vai alla sezione specifiche su download2.html',
+                icon: '⚙️',
+                tag: 'Specs',
+                action: () => { window.location.href = 'download2.html#specs'; }
+            },
+            {
+                title: 'Torna al Portale VigoneTech',
+                desc: 'Ritorna alla pagina principale del portale',
+                icon: '🏠',
+                tag: 'Portale',
+                action: () => { window.location.href = 'index.html'; }
+            },
+            {
+                title: 'Attiva / Disattiva Modalità Natale',
+                desc: 'Accende le lucine e fa scendere la neve',
+                icon: '🎄',
+                tag: 'Comando',
+                action: () => { toggleChristmas(); closeCmdPalette(); }
+            },
+            {
+                title: 'Cambia Tema Chiaro / Scuro',
+                desc: 'Alterna tra interfaccia Dark e Light',
+                icon: '🌓',
+                tag: 'Comando',
+                action: () => { toggleTheme(); closeCmdPalette(); }
+            }
+        ];
+    }
+
+    function openCmdPalette() {
+        playTone(620, 0.06);
+        cmdOverlay.classList.add('open');
+        cmdInput.value = '';
+        selectedCmdIndex = 0;
+        renderCmdResults('');
+        setTimeout(() => cmdInput.focus(), 30);
+    }
+
+    function closeCmdPalette() {
+        cmdOverlay.classList.remove('open');
+    }
+
+    function closeCmdOnBackdrop(e) {
+        if (e.target === cmdOverlay) closeCmdPalette();
+    }
+
+    function renderCmdResults(query) {
+        const q = query.toLowerCase().trim();
+        const allItems = getCommandItems();
+        filteredCommands = allItems.filter(item =>
+            item.title.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.tag.toLowerCase().includes(q)
+        );
+
+        if (selectedCmdIndex >= filteredCommands.length) selectedCmdIndex = 0;
+
+        if (filteredCommands.length === 0) {
+            cmdResults.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 14px;">Nessun risultato trovato per "${query}"</div>`;
+            return;
+        }
+
+        cmdResults.innerHTML = filteredCommands.map((item, idx) => `
+            <div class="cmd-item ${idx === selectedCmdIndex ? 'selected' : ''}" data-idx="${idx}">
+                <div class="cmd-item-left">
+                    <div class="cmd-item-icon">${item.icon}</div>
+                    <div>
+                        <div class="cmd-item-title">${item.title}</div>
+                        <div class="cmd-item-desc">${item.desc}</div>
+                    </div>
+                </div>
+                <span class="cmd-item-tag">${item.tag}</span>
+            </div>
+        `).join('');
+
+        cmdResults.querySelectorAll('.cmd-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.getAttribute('data-idx'), 10);
+                filteredCommands[idx].action();
+            });
+        });
+    }
+
+    cmdInput.addEventListener('input', (e) => {
+        selectedCmdIndex = 0;
+        renderCmdResults(e.target.value);
+    });
+
+    // --- TASTIERA & KONAMI CODE ---
+    const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let konamiIndex = 0;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === konamiSequence[konamiIndex].toLowerCase()) {
+            konamiIndex++;
+            if (konamiIndex === konamiSequence.length) {
+                konamiIndex = 0;
+                triggerKonamiCelebration();
+            }
+        } else {
+            konamiIndex = 0;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (cmdOverlay.classList.contains('open')) closeCmdPalette();
+            else openCmdPalette();
+        } else if (cmdOverlay.classList.contains('open')) {
+            if (e.key === 'Escape') {
+                closeCmdPalette();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedCmdIndex = (selectedCmdIndex + 1) % filteredCommands.length;
+                renderCmdResults(cmdInput.value);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedCmdIndex = (selectedCmdIndex - 1 + filteredCommands.length) % filteredCommands.length;
+                renderCmdResults(cmdInput.value);
+            } else if (e.key === 'Enter' && filteredCommands[selectedCmdIndex]) {
+                e.preventDefault();
+                filteredCommands[selectedCmdIndex].action();
+            }
+        }
+    });
+
+    let confettiMode = false;
+    function triggerKonamiCelebration() {
+        confettiMode = true;
+        playTone(523, 0.1);
+        setTimeout(() => playTone(659, 0.1), 100);
+        setTimeout(() => playTone(784, 0.2), 200);
+        showToast('🎉 Modalità Party LorenzoOS sbloccata!', '💻');
+        setTimeout(() => { confettiMode = false; }, 6000);
+    }
+
+    // --- SCROLL TO TOP & BARRA AVANZAMENTO ---
+    const backToTopBtn = document.getElementById('backToTop');
+    const scrollProgress = document.getElementById('scrollProgress');
+
+    window.addEventListener('scroll', () => {
+        backToTopBtn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        scrollProgress.style.width = `${percent}%`;
+    });
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- ANIMAZIONE CANVAS (PARTICELLE, NEVE & CORIANDOLI) ---
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationFrameId = null;
+    const confettiColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#a855f7'];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        buildChristmasLights();
+    }
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(resizeCanvas, 150);
+    });
+    resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.reset(true);
+        }
+
+        reset(initial = false) {
+            this.x = Math.random() * canvas.width;
+            this.y = initial ? Math.random() * canvas.height : -10;
+            this.confettiColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            
+            if (isChristmasMode || confettiMode) {
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = Math.random() * 1.5 + 0.8;
+                this.radius = Math.random() * 3 + 1.5;
+                this.wobble = Math.random() * Math.PI * 2;
+            } else {
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+        }
+
+        update() {
+            if (isChristmasMode || confettiMode) {
+                this.wobble += 0.03;
+                this.x += this.vx + Math.sin(this.wobble) * 0.4;
+                this.y += this.vy;
+
+                if (this.y > canvas.height + 10) this.reset(false);
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+            } else {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+        }
+
+        draw(color) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            if (confettiMode) {
+                ctx.fillStyle = this.confettiColor;
+            } else if (isChristmasMode) {
+                const isLight = htmlElem.getAttribute('data-theme') === 'light';
+                ctx.fillStyle = isLight ? 'rgba(147, 197, 253, 0.85)' : 'rgba(255, 255, 255, 0.85)';
+            } else {
+                ctx.fillStyle = color;
+            }
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        const count = (isChristmasMode || confettiMode) ? 90 : 40;
+        for (let i = 0; i < count; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    if (localStorage.getItem('vt_xmas') === '1') {
+        applyChristmasMode(true, true);
+    } else {
+        initParticles();
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const style = getComputedStyle(document.documentElement);
+        const particleColor = style.getPropertyValue('--particle-color').trim() || 'rgba(139, 92, 246, 0.4)';
+        const lineBase = style.getPropertyValue('--particle-line').trim() || 'rgba(59, 130, 246, 0.12)';
+        
+        for (let i = 0; i < particles.length; i++) {
+            particles[i].update();
+            particles[i].draw(particleColor);
+
+            if (!isChristmasMode && !confettiMode) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = lineBase;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        animationFrameId = requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            cancelAnimationFrame(animationFrameId);
+        } else {
+            animate();
+        }
+    });
+
+    animate();
+
+    function triggerSecret() {
+        window.location.href = 'https://mega.nz/file/21ZjRKxD#SXBncYNwsb9KSLJvDcIhMh2hHSrXAVnngRs4KGcSFh8';
+    }
+</script>
 
 </body>
 </html>
