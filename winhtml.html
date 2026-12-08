@@ -1,10 +1,34 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Windows C++ Web</title>
     <style>
+        :root {
+            --primary: #0078d7;
+            --primary-dark: #005a9e;
+            --primary-glow: rgba(0, 180, 255, 0.45);
+            --accent: #00b4ff;
+            --desktop-bg: #0078d7;
+            --win-bg: #c0c0c0;
+            --win-text: #000000;
+            --win-border-light: #ffffff;
+            --win-border-dark: #808080;
+            --header-grad-start: #000080;
+            --header-grad-end: #1040b4;
+        }
+
+        [data-theme="light"] {
+            --desktop-bg: #2563eb;
+            --win-bg: #e2e8f0;
+            --win-text: #0f172a;
+            --win-border-light: #f8fafc;
+            --win-border-dark: #64748b;
+            --header-grad-start: #1d4ed8;
+            --header-grad-end: #3b82f6;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -17,7 +41,8 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #0078d7;
+            background: var(--desktop-bg);
+            transition: background-color 0.3s ease;
         }
 
         /* Bootscreen */
@@ -53,8 +78,40 @@
         .progress-fill {
             width: 0%;
             height: 100%;
-            background-color: #00b4ff;
+            background-color: var(--accent);
             transition: width 0.03s linear;
+        }
+
+        /* Lucine di Natale */
+        .christmas-lights {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 900;
+            pointer-events: none;
+            justify-content: space-around;
+            padding: 0 10px;
+        }
+
+        body.christmas-mode .christmas-lights { display: flex; }
+
+        .light-bulb {
+            width: 11px;
+            height: 18px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: twinkle 1.5s infinite alternate;
+        }
+
+        .light-bulb:nth-child(4n+1) { background: #ff3b30; box-shadow: 0 4px 12px #ff3b30; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #34c759; box-shadow: 0 4px 12px #34c759; animation-delay: 0.4s; }
+        .light-bulb:nth-child(4n+3) { background: #ffcc00; box-shadow: 0 4px 12px #ffcc00; animation-delay: 0.8s; }
+        .light-bulb:nth-child(4n+4) { background: #007aff; box-shadow: 0 4px 12px #007aff; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
         }
 
         /* Desktop */
@@ -70,7 +127,7 @@
             gap: 10px;
         }
 
-        /* Canvas Matrix per sfondo */
+        /* Canvas Matrix / Neve per sfondo */
         #matrix-canvas {
             position: absolute;
             top: 0;
@@ -82,24 +139,97 @@
             z-index: 1;
         }
 
+        /* Barra controlli desktop in alto a destra */
+        .desktop-tools {
+            position: fixed;
+            top: 14px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 500;
+        }
+
+        .tool-pill {
+            background: var(--win-bg);
+            color: var(--win-text);
+            border: 2px outset var(--win-border-light);
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .tool-pill:active, .tool-pill.active {
+            border-style: inset;
+        }
+
+        .accent-popover {
+            position: fixed;
+            top: 46px;
+            right: 16px;
+            background: var(--win-bg);
+            border: 2px outset var(--win-border-light);
+            padding: 8px 10px;
+            display: none;
+            gap: 8px;
+            z-index: 600;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.35);
+        }
+
+        .accent-popover.open {
+            display: flex;
+        }
+
+        .swatch {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #000;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 46px;
+            left: 14px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--win-bg);
+            color: var(--win-text);
+            border: 2px outset var(--win-border-light);
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.35);
+        }
+
         /* Icone Desktop */
         .shortcut {
             width: 150px;
             height: 35px;
-            background: #e1e1e1;
-            border: 1px solid #707070;
+            background: var(--win-bg);
+            border: 2px outset var(--win-border-light);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 13px;
-            color: black;
+            font-weight: 600;
+            color: var(--win-text);
             cursor: pointer;
             box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
             z-index: 2;
         }
 
         .shortcut:active {
-            background: #c0c0c0;
+            border-style: inset;
         }
 
         /* Taskbar e Start Menu */
@@ -109,8 +239,8 @@
             left: 0;
             width: 100%;
             height: 35px;
-            background: #c0c0c0;
-            border-top: 1px solid #ffffff;
+            background: var(--win-bg);
+            border-top: 2px outset var(--win-border-light);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -121,8 +251,9 @@
         #start-btn {
             width: 75px;
             height: 25px;
-            background: #e1e1e1;
-            border: 2px outset #ffffff;
+            background: var(--win-bg);
+            color: var(--win-text);
+            border: 2px outset var(--win-border-light);
             font-weight: bold;
             cursor: pointer;
         }
@@ -135,18 +266,19 @@
             width: 85px;
             text-align: center;
             font-size: 12px;
-            border: 1px inset #ffffff;
+            color: var(--win-text);
+            border: 1px inset var(--win-border-dark);
             padding: 2px;
-            background: #d4d0c8;
+            background: var(--win-bg);
         }
 
         #start-menu {
             position: fixed;
             bottom: 35px;
             left: 5px;
-            width: 180px;
-            background: #c0c0c0;
-            border: 2px outset #ffffff;
+            width: 185px;
+            background: var(--win-bg);
+            border: 2px outset var(--win-border-light);
             display: none;
             flex-direction: column;
             z-index: 1001;
@@ -157,17 +289,17 @@
             padding: 6px 12px;
             font-size: 13px;
             cursor: pointer;
-            color: black;
+            color: var(--win-text);
         }
 
         .menu-item:hover {
-            background: #000080;
+            background: var(--header-grad-start);
             color: white;
         }
 
         .menu-divider {
             height: 1px;
-            background: #808080;
+            background: var(--win-border-dark);
             margin: 2px 0;
         }
 
@@ -177,9 +309,11 @@
             top: 15%;
             left: 25%;
             width: 640px;
+            max-width: 94vw;
             height: 440px;
-            background: #c0c0c0;
-            border: 2px outset #ffffff;
+            max-height: 78vh;
+            background: var(--win-bg);
+            border: 2px outset var(--win-border-light);
             display: none;
             flex-direction: column;
             z-index: 100;
@@ -188,7 +322,7 @@
 
         .window-header {
             height: 25px;
-            background: linear-gradient(90deg, #000080 0%, #1040b4 100%);
+            background: linear-gradient(90deg, var(--header-grad-start) 0%, var(--header-grad-end) 100%);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -202,8 +336,8 @@
         .close-btn {
             width: 20px;
             height: 20px;
-            background: #c0c0c0;
-            border: 1px outset #ffffff;
+            background: var(--win-bg);
+            border: 1px outset var(--win-border-light);
             color: black;
             font-size: 11px;
             font-weight: bold;
@@ -223,29 +357,32 @@
             flex-direction: column;
             gap: 8px;
             position: relative;
-            background: #c0c0c0;
+            background: var(--win-bg);
             overflow: hidden;
         }
 
         .status-bar {
             height: 20px;
-            border: 1px inset #ffffff;
+            border: 1px inset var(--win-border-dark);
             font-size: 12px;
+            color: var(--win-text);
             padding: 0 5px;
             line-height: 18px;
-            background: #c0c0c0;
+            background: var(--win-bg);
         }
 
         /* UI Elementi Interni Finestra */
         .toolbar {
             display: flex;
             gap: 5px;
+            flex-wrap: wrap;
         }
 
         button.ui-btn {
             padding: 2px 8px;
-            background: #e1e1e1;
-            border: 1px outset #ffffff;
+            background: var(--win-bg);
+            color: var(--win-text);
+            border: 1px outset var(--win-border-light);
             cursor: pointer;
             font-size: 12px;
         }
@@ -255,8 +392,9 @@
         }
 
         input[type="text"].ui-input, textarea.ui-textarea, select.ui-select {
-            border: 2px inset #ffffff;
+            border: 2px inset var(--win-border-dark);
             background: white;
+            color: #000000;
             font-size: 13px;
             outline: none;
             user-select: text;
@@ -267,13 +405,15 @@
             height: 100%;
             resize: none;
             font-family: monospace;
+            padding: 6px;
         }
 
         /* Stili Paint Canvas */
         #paint-canvas {
             background: white;
-            border: 2px inset #ffffff;
+            border: 2px inset var(--win-border-dark);
             cursor: crosshair;
+            max-width: 100%;
         }
 
         /* Stili Terminale */
@@ -285,7 +425,8 @@
             flex: 1;
             overflow-y: auto;
             white-space: pre-wrap;
-            border: 2px inset #ffffff;
+            border: 2px inset var(--win-border-dark);
+            user-select: text;
         }
 
         .terminal-input-container {
@@ -298,24 +439,27 @@
             color: #00ff00;
             font-family: monospace;
             flex: 1;
+            padding: 2px 6px;
         }
 
         /* Stili Explorer & Settings */
         .list-box {
-            border: 2px inset #ffffff;
+            border: 2px inset var(--win-border-dark);
             background: white;
+            color: #000000;
             overflow-y: auto;
             flex: 1;
+            user-select: text;
         }
 
         .list-item {
-            padding: 2px 5px;
+            padding: 4px 8px;
             font-size: 13px;
             cursor: pointer;
         }
 
         .list-item:hover, .list-item.selected {
-            background: #000080;
+            background: var(--header-grad-start);
             color: white;
         }
 
@@ -328,12 +472,35 @@
 </head>
 <body>
 
+    <!-- Lucine di Natale -->
+    <div class="christmas-lights" id="xmasLights" aria-hidden="true"></div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
     <!-- Bootscreen -->
     <div id="boot-screen">
         <h1>Windows C++ Web</h1>
         <div class="progress-bar">
             <div class="progress-fill" id="boot-progress"></div>
         </div>
+    </div>
+
+    <!-- Controlli rapidi Desktop -->
+    <div class="desktop-tools">
+        <button class="tool-pill" id="matrixBtn" onclick="toggleMatrix()">Matrix</button>
+        <button class="tool-pill" id="soundBtn" onclick="toggleSound()">🔇</button>
+        <button class="tool-pill" id="accentBtn" onclick="toggleAccentMenu()">🎨</button>
+        <button class="tool-pill" id="xmasBtn" onclick="toggleChristmas()">🎄</button>
+        <button class="tool-pill" id="themeBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <div class="accent-popover" id="accentMenu">
+        <button class="swatch" style="background:#0078d7;" onclick="setAccent('#0078d7', '#005a9e', '#00b4ff', 'Blu Windows')" title="Blu Windows"></button>
+        <button class="swatch" style="background:#10b981;" onclick="setAccent('#10b981', '#059669', '#34d399', 'Smeraldo')" title="Smeraldo"></button>
+        <button class="swatch" style="background:#8b5cf6;" onclick="setAccent('#8b5cf6', '#6d28d9', '#a78bfa', 'Viola')" title="Viola"></button>
+        <button class="swatch" style="background:#d97706;" onclick="setAccent('#d97706', '#b45309', '#fbbf24', 'Ambra')" title="Ambra"></button>
+        <button class="swatch" style="background:#dc2626;" onclick="setAccent('#dc2626', '#991b1b', '#f87171', 'Rosso')" title="Rosso"></button>
     </div>
 
     <!-- Desktop -->
@@ -375,6 +542,129 @@
     </div>
 
     <script>
+        // --- TOAST & AUDIO ---
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const div = document.createElement('div');
+            div.className = 'toast';
+            div.textContent = message;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 2400);
+        }
+
+        let soundEnabled = localStorage.getItem('vt_sound') === '1';
+        const soundBtn = document.getElementById('soundBtn');
+        let audioCtx = null;
+
+        function updateSoundIcon() {
+            soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+        updateSoundIcon();
+
+        function playTone(freq = 520, duration = 0.06) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('vt_sound', soundEnabled ? '1' : '0');
+            updateSoundIcon();
+            if (soundEnabled) playTone(660, 0.08);
+            showToast(soundEnabled ? 'Suoni attivati' : 'Suoni disattivati');
+        }
+
+        // --- TEMA & ACCENTO ---
+        const htmlElem = document.documentElement;
+        const themeBtn = document.getElementById('themeBtn');
+
+        function applyTheme(theme) {
+            htmlElem.setAttribute('data-theme', theme);
+            themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+        }
+
+        const savedTheme = localStorage.getItem('vt_theme');
+        if (savedTheme) applyTheme(savedTheme);
+        else applyTheme('dark');
+
+        function toggleTheme() {
+            const next = htmlElem.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem('vt_theme', next);
+            playTone(500, 0.06);
+            showToast(next === 'dark' ? 'Tema Scuro' : 'Tema Chiaro');
+        }
+
+        const accentMenu = document.getElementById('accentMenu');
+        function toggleAccentMenu() {
+            playTone(580, 0.05);
+            accentMenu.classList.toggle('open');
+        }
+
+        function setAccent(primary, primaryDark, accent, name, silent = false) {
+            const root = document.documentElement;
+            root.style.setProperty('--primary', primary);
+            root.style.setProperty('--primary-dark', primaryDark);
+            root.style.setProperty('--accent', accent);
+            root.style.setProperty('--desktop-bg', primary);
+            localStorage.setItem('vt_accent', JSON.stringify({ primary, primaryDark, accent, name }));
+            accentMenu.classList.remove('open');
+            if (!silent) {
+                playTone(720, 0.07);
+                showToast(`Accento: ${name}`);
+            }
+        }
+
+        const savedAccent = JSON.parse(localStorage.getItem('vt_accent') || 'null');
+        if (savedAccent) {
+            setAccent(savedAccent.primary, savedAccent.primaryDark, savedAccent.accent, savedAccent.name, true);
+        }
+
+        // --- MODALITÀ NATALE ---
+        let isChristmasMode = false;
+        const xmasBtn = document.getElementById('xmasBtn');
+        const xmasLightsContainer = document.getElementById('xmasLights');
+
+        function buildChristmasLights() {
+            xmasLightsContainer.innerHTML = '';
+            const count = Math.floor(window.innerWidth / 45);
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = 'light-bulb';
+                xmasLightsContainer.appendChild(bulb);
+            }
+        }
+        buildChristmasLights();
+
+        function applyChristmasMode(active, silent = false) {
+            isChristmasMode = active;
+            document.body.classList.toggle('christmas-mode', active);
+            xmasBtn.classList.toggle('active', active);
+            if (active) startSnowCanvas();
+            else if (!matrixActive) stopOverlayCanvas();
+            if (!silent) {
+                playTone(active ? 784 : 392, 0.08);
+                showToast(active ? 'Modalità Natale attiva' : 'Modalità Natale disattivata');
+            }
+        }
+
+        function toggleChristmas() {
+            const next = !isChristmasMode;
+            applyChristmasMode(next);
+            localStorage.setItem('vt_xmas', next ? '1' : '0');
+        }
+
         // --- BOOT ANIMATION ---
         window.addEventListener('DOMContentLoaded', () => {
             let progress = 0;
@@ -390,6 +680,10 @@
                     setTimeout(() => bootScreen.style.display = 'none', 500);
                 }
             }, 25);
+
+            if (localStorage.getItem('vt_xmas') === '1') {
+                applyChristmasMode(true, true);
+            }
         });
 
         // --- OROLOGIO TASKBAR ---
@@ -451,6 +745,7 @@
         }
 
         function openApp(appType) {
+            playTone(600, 0.05);
             currentApp = appType;
             const body = document.getElementById('window-body');
             const title = document.getElementById('window-title');
@@ -573,7 +868,7 @@
             container.innerHTML = `
                 <div class="terminal-output" id="term-output">Windows C++ Web Shell v2.0\nDigitare 'help' per i comandi.\n></div>
                 <div class="terminal-input-container">
-                    <input type="text" id="term-input" class="ui-input" onkeydown="if(e.key==='Enter') executeTerminalCmd()">
+                    <input type="text" id="term-input" class="ui-input" onkeydown="if(event.key==='Enter') executeTerminalCmd()">
                     <button class="ui-btn" onclick="executeTerminalCmd()">Invia</button>
                 </div>
             `;
@@ -698,7 +993,7 @@
                     `Sistema: Windows C++ Edition\n` +
                     `Cores CPU Rilevati: ${navigator.hardwareConcurrency || 'N/A'}\n` +
                     `Lingua Sistema: ${navigator.language}\n\n` +
-                    `Prodotto di VigoneTech Team.\n<a href="https://vigonetechteam-bit.github.io/VigoneTech-Team/" target="_blank" style="color: blue; text-decoration: underline;">https://aleprogramm-bit.github.io/Vigone-Tech-Team</a>`;
+                    `Prodotto di VigoneTech Team.\n<a href="https://vigonetechteam-bit.github.io/VigoneTech-Team/" target="_blank" rel="noopener noreferrer" style="color: blue; text-decoration: underline;">https://vigonetechteam-bit.github.io/VigoneTech-Team/</a>`;
             } else if (type === 'disp') {
                 panel.innerHTML = `--- DISPLAY ---\n\n` +
                     `Risoluzione Web: ${window.innerWidth} x ${window.innerHeight}\n` +
@@ -707,35 +1002,85 @@
             }
         }
 
-        // --- EFETTO MATRIX ON DESKTOP ---
-        let matrixInterval = null;
-        function toggleMatrix() {
+        // --- EFFETTO MATRIX / NEVE ON DESKTOP ---
+        let overlayInterval = null;
+        let matrixActive = false;
+
+        function stopOverlayCanvas() {
             const canvas = document.getElementById('matrix-canvas');
-            if (canvas.style.display === 'block') {
-                canvas.style.display = 'none';
-                clearInterval(matrixInterval);
+            canvas.style.display = 'none';
+            clearInterval(overlayInterval);
+            overlayInterval = null;
+        }
+
+        function startMatrixCanvas() {
+            stopOverlayCanvas();
+            const canvas = document.getElementById('matrix-canvas');
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            const cols = Math.floor(canvas.width / 20);
+            const yPos = Array(cols).fill(0);
+
+            overlayInterval = setInterval(() => {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0F0';
+                ctx.font = '15pt monospace';
+
+                yPos.forEach((y, index) => {
+                    const text = String.fromCharCode(Math.random() * 128);
+                    const x = index * 20;
+                    ctx.fillText(text, x, y);
+                    if (y > 100 + Math.random() * 10000) yPos[index] = 0;
+                    else yPos[index] = y + 20;
+                });
+            }, 40);
+        }
+
+        function startSnowCanvas() {
+            if (matrixActive) return;
+            stopOverlayCanvas();
+            const canvas = document.getElementById('matrix-canvas');
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            const flakes = Array.from({ length: 70 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 3 + 1.5,
+                vy: Math.random() * 1.4 + 0.7
+            }));
+
+            overlayInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                flakes.forEach(f => {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    f.y += f.vy;
+                    if (f.y > canvas.height) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
+                });
+            }, 30);
+        }
+
+        function toggleMatrix() {
+            const btn = document.getElementById('matrixBtn');
+            if (matrixActive) {
+                matrixActive = false;
+                btn.classList.remove('active');
+                if (isChristmasMode) startSnowCanvas();
+                else stopOverlayCanvas();
             } else {
-                canvas.style.display = 'block';
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                const ctx = canvas.getContext('2d');
-                const cols = Math.floor(canvas.width / 20);
-                const yPos = Array(cols).fill(0);
-
-                matrixInterval = setInterval(() => {
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#0F0';
-                    ctx.font = '15pt monospace';
-
-                    yPos.forEach((y, index) => {
-                        const text = String.fromCharCode(Math.random() * 128);
-                        const x = index * 20;
-                        ctx.fillText(text, x, y);
-                        if (y > 100 + Math.random() * 10000) yPos[index] = 0;
-                        else yPos[index] = y + 20;
-                    });
-                }, 40);
+                matrixActive = true;
+                btn.classList.add('active');
+                startMatrixCanvas();
             }
         }
     </script>
