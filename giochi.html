@@ -1,306 +1,1455 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <title>Vigone Tech Team – Giochi</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Meta Tag SEO Generali -->
+    <meta name="description" content="Sala Arcade ufficiale del VigoneTech Team: gioca online o scarica i nostri titoli retro e multiplayer.">
+    <meta name="keywords" content="VigoneTech, Sala Arcade, Snake Game, Retro Highway Racer, Retro Rocket Duel, giochi web">
+
+    <!-- Open Graph / Facebook / WhatsApp / Telegram -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Vigone Tech Team – Sala Arcade">
+    <meta property="og:description" content="Esplora i giochi retro e multiplayer creati dal VigoneTech Team.">
+    <meta property="og:image" content="arc.png">
+
     <style>
+        /* TEMA SCURO (DEFAULT) */
         :root {
-            --bg-blur: 18px;
-            --card-bg: rgba(10, 10, 20, 0.72);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --accent: #00ffc8;
-            --accent-soft: rgba(0, 255, 200, 0.25);
-            --text-main: #f5f7ff;
-            --text-muted: #b7bed8;
-            --badge-bg: rgba(0, 0, 0, 0.65);
-            --btn-bg: #00ffc8;
-            --btn-bg-secondary: rgba(255, 255, 255, 0.06);
-            --btn-border-secondary: rgba(255, 255, 255, 0.35);
-            --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.55);
+            --bg-base: #0a0c10;
+            --bg-overlay: rgba(10, 12, 16, 0.78);
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-glow: rgba(59, 130, 246, 0.45);
+            --accent: #8b5cf6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --glass-bg: rgba(18, 24, 38, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-hover: rgba(255, 255, 255, 0.25);
+            --header-bg: rgba(10, 12, 16, 0.85);
+            --modal-bg: rgba(15, 20, 32, 0.95);
+            --radius-lg: 24px;
+            --radius-md: 14px;
+            --particle-color: rgba(139, 92, 246, 0.4);
+            --particle-line: rgba(59, 130, 246, 0.12);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        /* TEMA CHIARO */
+        [data-theme="light"] {
+            --bg-base: #f0f4f9;
+            --bg-overlay: rgba(240, 244, 249, 0.78);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-hover: rgba(0, 0, 0, 0.18);
+            --header-bg: rgba(255, 255, 255, 0.9);
+            --modal-bg: rgba(255, 255, 255, 0.96);
+            --particle-color: rgba(37, 99, 235, 0.3);
+            --particle-line: rgba(124, 58, 237, 0.15);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
         }
 
         body {
-            min-height: 100vh;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url("back.png"), url("old.png");
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-size: cover;
+            background-color: var(--bg-base);
             color: var(--text-main);
-            background: #02030a url("back.png") center/cover fixed no-repeat;
+            min-height: 100vh;
             display: flex;
-            align-items: flex-start;
-            justify-content: flex-start;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
         }
 
-        .page-wrap {
-            width: 100%;
-            max-width: 1100px;
-            padding: 32px 20px;
-            position: relative;
-            margin: 0 auto;
-        }
-
-        /* Logo in alto a destra */
-        .site-logo {
+        /* BARRA DI AVANZAMENTO LETTURA */
+        .scroll-progress {
             position: fixed;
-            top: 18px;
-            right: 22px;
-            z-index: 20;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 10002;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: width 0.1s ease-out;
         }
 
-        .site-logo img {
-            width: 80px;
-            height: auto;
-            filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.8));
-        }
-
-        /* Header in alto a sinistra con scritte nere */
-        .page-header {
-            margin-bottom: 26px;
-            text-align: left;
-            text-shadow: none;
-        }
-
-        .page-header h1,
-        .page-header h1 span {
-            font-size: 1.9rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: #ffffff;
-        }
-
-        .page-header p {
-            margin-top: 6px;
-            font-size: 0.95rem;
-            color: #ffffff;
-        }
-
-        /* Griglia card */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 18px;
-        }
-
-        .card {
-            position: relative;
-            border-radius: 18px;
-            padding: 16px 16px 14px;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            box-shadow: var(--shadow-soft);
-            backdrop-filter: blur(var(--bg-blur));
-            -webkit-backdrop-filter: blur(var(--bg-blur));
-            overflow: hidden;
-        }
-
-        .card::before {
-            content: "";
-            position: absolute;
-            inset: -40%;
-            background:
-                radial-gradient(circle at 0% 0%, var(--accent-soft), transparent 55%),
-                radial-gradient(circle at 100% 100%, rgba(0, 120, 255, 0.18), transparent 55%);
-            opacity: 0.35;
-            mix-blend-mode: screen;
+        #bgCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
             pointer-events: none;
         }
 
-        .card-content {
+        .announcement-bar {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            padding: 8px 16px;
             position: relative;
+            z-index: 101;
             display: flex;
-            gap: 14px;
+            justify-content: center;
             align-items: center;
-            margin-bottom: 14px;
-            z-index: 1;
+            gap: 10px;
+            flex-wrap: wrap;
+            transition: background 0.4s ease;
         }
 
-        .card img {
-            width: 90px;
-            height: 90px;
+        .status-dot {
+            width: 8px; height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 14px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: background-color 0.4s ease;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 16px; }
+        .header-controls { display: flex; align-items: center; gap: 8px; position: relative; }
+
+        .logo-wrapper { position: relative; }
+        .logo-wrapper::after {
+            content: ''; position: absolute; inset: -2px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            z-index: -1; filter: blur(6px); opacity: 0.8;
+        }
+        .logo-wrapper img {
+            width: 46px; height: 46px; border-radius: 50%;
+            object-fit: cover; display: block;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+
+        header h1 {
+            font-size: 21px; font-weight: 800;
+            background: linear-gradient(135deg, var(--text-main) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-back-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .nav-back-link:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .search-trigger-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .search-trigger-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .kbd-shortcut {
+            background: rgba(128, 128, 128, 0.2);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .icon-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1) rotate(8deg);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .icon-btn.xmas-active {
+            background: rgba(220, 38, 38, 0.25);
+            border-color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+
+        /* SELETTORE COLORE ACCENTO POPOVER */
+        .accent-picker-menu {
+            position: absolute;
+            top: 50px;
+            right: 45px;
+            background: var(--modal-bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px 14px;
+            border-radius: 16px;
+            display: none;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(16px);
+            z-index: 200;
+        }
+
+        .accent-picker-menu.open {
+            display: flex;
+            animation: cardFadeIn 0.2s ease;
+        }
+
+        .swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .swatch:hover { transform: scale(1.25); }
+
+        /* NOTIFICHE TOAST */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: var(--modal-bg);
+            border: 1px solid var(--primary);
+            color: var(--text-main);
+            padding: 12px 18px;
             border-radius: 14px;
-            object-fit: cover;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(0, 0, 0, 0.4);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.35), 0 0 15px var(--primary-glow);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInLeft 0.3s ease forwards;
         }
 
-        .card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 4px;
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
-        .card p {
-            font-size: 0.9rem;
+        /* COMMAND PALETTE OVERLAY */
+        .cmd-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .cmd-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .cmd-modal {
+            width: 92%;
+            max-width: 580px;
+            background: var(--modal-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 30px var(--primary-glow);
+            overflow: hidden;
+            transform: translateY(-10px);
+            transition: transform 0.2s ease;
+        }
+
+        .cmd-overlay.open .cmd-modal { transform: translateY(0); }
+
+        .cmd-input-wrapper {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            gap: 12px;
+        }
+
+        .cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .cmd-results {
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .cmd-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .cmd-item:hover, .cmd-item.selected { background: rgba(59, 130, 246, 0.18); }
+        .cmd-item-left { display: flex; align-items: center; gap: 12px; }
+        .cmd-item-icon {
+            font-size: 20px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+        }
+        .cmd-item-title { font-weight: 600; font-size: 14px; }
+        .cmd-item-desc { font-size: 12px; color: var(--text-muted); }
+        .cmd-item-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
             color: var(--text-muted);
         }
 
-        /* Badge */
-        .badge {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            background: var(--badge-bg);
-            color: var(--accent);
-            border: 1px solid rgba(0, 255, 200, 0.4);
-            margin-bottom: 10px;
-            z-index: 1;
-        }
-
-        .badge::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
-        }
-
-        /* Bottoni */
-        .btn-group {
-            position: relative;
+        .cmd-footer {
+            padding: 10px 18px;
+            border-top: 1px solid var(--glass-border);
+            font-size: 11px;
+            color: var(--text-muted);
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            z-index: 1;
+            justify-content: space-between;
         }
 
-        .btn {
+        /* LUCINE DI NATALE */
+        .christmas-lights {
+            display: none;
+            position: fixed;
+            top: 74px;
+            left: 0;
+            width: 100%;
+            z-index: 99;
+            pointer-events: none;
+            justify-content: space-around;
+            padding: 0 10px;
+            overflow: hidden;
+        }
+
+        body.christmas-mode .christmas-lights { display: flex; }
+
+        .light-bulb {
+            width: 12px;
+            height: 20px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            animation: twinkle 1.5s infinite alternate;
+        }
+
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 3px;
+            width: 6px;
+            height: 5px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .light-bulb:nth-child(4n+1) { background: #ff3b30; box-shadow: 0 4px 14px #ff3b30; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #34c759; box-shadow: 0 4px 14px #34c759; animation-delay: 0.4s; }
+        .light-bulb:nth-child(4n+3) { background: #ffcc00; box-shadow: 0 4px 14px #ffcc00; animation-delay: 0.8s; }
+        .light-bulb:nth-child(4n+4) { background: #007aff; box-shadow: 0 4px 14px #007aff; animation-delay: 1.2s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        .container {
+            max-width: 1200px; margin: 36px auto; padding: 0 24px;
+            flex: 1; position: relative; z-index: 1; width: 100%;
+        }
+
+        .intro-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 32px 28px; margin-bottom: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .live-greeting-pill {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            padding: 7px 14px;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 13px;
             font-weight: 600;
-            text-decoration: none;
-            border: none;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        .live-clock {
+            font-family: monospace;
+            color: var(--text-main);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .intro-box h2 {
+            font-size: 30px; font-weight: 800; margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--primary) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .intro-box p { color: var(--text-muted); font-size: 16px; line-height: 1.6; max-width: 650px; margin: 0 auto; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 28px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+
+        .stat-number { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+        /* BARRA FILTRI CATEGORIA */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .filter-pill {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, color 0.12s ease;
+            backdrop-filter: blur(10px);
+            transition: all 0.25s ease;
         }
 
-        .btn:hover {
-            transform: translateY(-1px);
+        .filter-pill:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
         }
 
-        .btn:active {
-            transform: translateY(0);
+        .filter-pill.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px var(--primary-glow);
         }
+
+        /* GRIGLIA SCHEDE CON PROSPETTIVA 3D */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            backdrop-filter: blur(16px);
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            animation: cardFadeIn 0.45s ease backwards;
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card.hidden-card { display: none; }
+
+        .card::before {
+            content: ''; position: absolute;
+            top: var(--mouse-y, -100px); left: var(--mouse-x, -100px);
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before { opacity: 1; }
+        .card:hover { 
+            border-color: var(--glass-hover); 
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28), 0 0 25px var(--primary-glow); 
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.45;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            z-index: 2;
+        }
+
+        .fav-btn:hover { transform: scale(1.25); opacity: 0.9; }
+        .fav-btn.is-fav { opacity: 1; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.7)); }
+
+        .badge {
+            position: absolute; top: 16px; right: 16px;
+            padding: 4px 10px; border-radius: 12px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .badge-live { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge-multi { background: rgba(139, 92, 246, 0.2); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.4); }
+
+        .card-content { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+        .card img {
+            width: 84px; height: 84px; border-radius: 18px;
+            object-fit: cover; margin-bottom: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover img { transform: scale(1.06); }
+
+        .card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+        .card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
+
+        .btn-group { display: flex; gap: 8px; width: 100%; margin-top: auto; }
 
         .btn {
-            background: var(--btn-bg);
-            color: #001015;
-            box-shadow: 0 10px 22px rgba(0, 255, 200, 0.35);
+            flex: 1; padding: 11px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff; border-radius: var(--radius-md); text-decoration: none;
+            font-weight: 600; font-size: 13px; text-align: center; transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex; align-items: center; justify-content: center;
         }
 
-        .btn-secondary {
-            background: var(--btn-bg-secondary);
-            color: var(--text-main);
-            border: 1px solid var(--btn-border-secondary);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+        .btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+        .btn-secondary { background: rgba(0, 0, 0, 0.08); border: 1px solid var(--glass-border); color: var(--text-main); }
+        [data-theme="dark"] .btn-secondary { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            color: var(--text-muted);
+            grid-column: 1 / -1;
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.12);
+        .back-to-top {
+            position: fixed; bottom: 24px; right: 24px;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: var(--text-main); width: 44px; height: 44px;
+            border-radius: 50%; cursor: pointer; display: none;
+            align-items: center; justify-content: center;
+            font-size: 18px; backdrop-filter: blur(8px);
+            z-index: 98; transition: all 0.3s;
         }
 
-        @media (max-width: 640px) {
-            .page-wrap {
-                padding-top: 70px;
-            }
+        .back-to-top:hover { border-color: var(--primary); transform: translateY(-3px); }
 
-            .site-logo {
-                top: 10px;
-                right: 12px;
-            }
+        footer {
+            padding: 32px 20px; text-align: center; font-size: 14px; color: var(--text-muted);
+            background: var(--header-bg); border-top: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px); margin-top: auto; position: relative; z-index: 1;
+        }
 
-            .site-logo img {
-                width: 64px;
-            }
+        .secret-egg { background: transparent; border: none; cursor: pointer; opacity: 0.2; margin-left: 6px; color: inherit; }
+        .secret-egg:hover { opacity: 1; transform: scale(1.3); }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header { padding: 12px 14px; }
+            header h1 { font-size: 17px; }
+            .kbd-shortcut { display: none; }
+            .cards { grid-template-columns: 1fr; }
         }
     </style>
 </head>
+
 <body>
-    <!-- Logo angolo pagina -->
-    <div class="site-logo">
-        <img src="arc.png" alt="Vigone Tech Team Logo">
+
+<!-- BARRA AVANZAMENTO LETTURA -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- CONTENITORE NOTIFICHE TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- COMMAND PALETTE (CTRL+K) -->
+<div class="cmd-overlay" id="cmdOverlay" onclick="closeCmdOnBackdrop(event)">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Ricerca rapida">
+        <div class="cmd-input-wrapper">
+            <span>🔍</span>
+            <input type="text" id="cmdInput" class="cmd-input" placeholder="Cerca giochi, comandi (es. Snake, Razzi, Natale, Home)..." autocomplete="off">
+            <span class="kbd-shortcut">ESC</span>
+        </div>
+        <div class="cmd-results" id="cmdResults"></div>
+        <div class="cmd-footer">
+            <span>↑↓ per navigare · Invio per aprire</span>
+            <span>VigoneTech Arcade Launcher</span>
+        </div>
+    </div>
+</div>
+
+<div class="announcement-bar">
+    <span class="status-dot" title="Server giochi attivi"></span>
+    <span>Sala Arcade</span> Gioca subito nel browser oppure scarica i titoli sul tuo PC!
+</div>
+
+<!-- FILO DI LUCINE NATALIZIE -->
+<div class="christmas-lights" id="xmasLights" aria-hidden="true"></div>
+
+<canvas id="bgCanvas"></canvas>
+
+<header>
+    <div class="header-brand">
+        <div class="logo-wrapper">
+            <img src="arc.png" alt="Logo Sala Arcade" onerror="this.src='favicon.ico'">
+        </div>
+        <h1>Vigone Tech Team – Giochi</h1>
+    </div>
+    <div class="header-controls">
+        <a href="index.html" class="nav-back-link">← Home</a>
+        <button class="search-trigger-btn" onclick="openCmdPalette()" title="Ricerca rapida (Ctrl+K)">
+            <span>🔍 Cerca...</span>
+            <span class="kbd-shortcut">Ctrl K</span>
+        </button>
+        <button class="icon-btn" onclick="openRandomProject()" aria-label="Gioco casuale" title="Gioco Casuale 🎲">🎲</button>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Attiva/disattiva effetti sonori" title="Effetti Sonori">🔇</button>
+        <button class="icon-btn" id="accentBtn" onclick="toggleAccentMenu()" aria-label="Cambia colore tema" title="Colore Accento">🎨</button>
+        <button class="icon-btn" id="xmasBtn" onclick="toggleChristmas()" aria-label="Attiva/disattiva modalità Natale" title="Modalità Natale">🎄</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Cambia tema chiaro/scuro" title="Cambia Tema">🌙</button>
+
+        <!-- MENU COLORI ACCENTO -->
+        <div class="accent-picker-menu" id="accentMenu">
+            <button class="swatch" style="background:#3b82f6;" onclick="setAccent('#3b82f6', '#2563eb', '#8b5cf6', 'Blu Tech')" title="Blu Tech"></button>
+            <button class="swatch" style="background:#10b981;" onclick="setAccent('#10b981', '#059669', '#06b6d4', 'Smeraldo')" title="Smeraldo"></button>
+            <button class="swatch" style="background:#a855f7;" onclick="setAccent('#a855f7', '#7e22ce', '#ec4899', 'Viola Cyber')" title="Viola Cyber"></button>
+            <button class="swatch" style="background:#f59e0b;" onclick="setAccent('#f59e0b', '#d97706', '#ef4444', 'Ambra Solar')" title="Ambra Solar"></button>
+            <button class="swatch" style="background:#ef4444;" onclick="setAccent('#ef4444', '#dc2626', '#f97316', 'Rosso Fuoco')" title="Rosso Fuoco"></button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="intro-box">
+        <div class="live-greeting-pill">
+            <span id="dynamicGreeting">🕹️ Benvenuto in Sala Arcade</span>
+            <span class="live-clock" id="liveClock">00:00:00</span>
+        </div>
+        <h2>Sala Arcade</h2>
+        <p>Ecco i giochi retro e multiplayer creati dal VigoneTech Team. Scegli un titolo, salvalo nei preferiti o lascia decidere al dado!</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" data-target="3">0</div>
+                <div class="stat-label">Titoli Disponibili</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="3">0</div>
+                <div class="stat-label">Giocabili nel Browser</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="100">0</div>
+                <div class="stat-label">% Gratuiti</div>
+            </div>
+        </div>
     </div>
 
-    <main class="page-wrap">
-        <header class="page-header">
-            <h1><span>Vigone</span> Tech Team</h1>
-            <p>Ecco i giochi retro creati dal team.</p>
-        </header>
+    <!-- BARRA FILTRI -->
+    <div class="filter-bar" role="tablist" aria-label="Filtra giochi">
+        <button class="filter-pill active" data-filter="all" id="filterAll">Tutti (3)</button>
+        <button class="filter-pill" data-filter="favorites" id="filterFav">⭐ Preferiti (0)</button>
+        <button class="filter-pill" data-filter="web">🌐 Solo Browser</button>
+        <button class="filter-pill" data-filter="download">📥 Scaricabili + Web</button>
+    </div>
 
-        <section class="card-grid">
-            <!-- Snake Game -->
-            <div class="card" data-category="game" data-id="snake-game">
-                <span class="badge badge-live">Gioco</span>
-                <div class="card-content">
-                    <img src="game.png" alt="Snake Game" loading="lazy"
-                         onerror="this.src='https://via.placeholder.com/90'">
+    <div class="cards" id="cardsGrid">
+        
+        <!-- Snake Game -->
+        <div class="card" data-category="web" data-id="snake-game" data-title="Snake Game" data-desc="Il grande classico arcade rivisitato in chiave moderna." data-url="game.html" data-icon="🐍">
+            <button class="fav-btn" onclick="toggleFavorite('snake-game')" title="Aggiungi ai preferiti">⭐</button>
+            <span class="badge badge-live">Gioco</span>
+            <div class="card-content">
+                <img src="game.png" alt="Snake Game" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/90'">
+                <h3>Snake Game</h3>
+                <p>Il grande classico arcade rivisitato in chiave moderna.</p>
+            </div>
+            <div class="btn-group">
+                <a class="btn" href="game.html">Gioca Ora</a>
+            </div>
+        </div>
+
+        <!-- Retro Highway Racer -->
+        <div class="card" data-category="download" data-id="retro-highway" data-title="Retro Highway Racer" data-desc="Sfreccia sull'autostrada in questo gioco arcade vintage." data-url="highwayracer.html" data-icon="🏎️">
+            <button class="fav-btn" onclick="toggleFavorite('retro-highway')" title="Aggiungi ai preferiti">⭐</button>
+            <span class="badge badge-live">Arcade</span>
+            <div class="card-content">
+                <img src="https://mariokarttour.com/_nuxt/img/f78440e.png"
+                     alt="Retro Highway Racer" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/90'">
+                <h3>Retro Highway Racer</h3>
+                <p>Sfreccia sull'autostrada in questo gioco arcade vintage.</p>
+            </div>
+            <div class="btn-group">
+                <a class="btn" href="https://drive.google.com/file/d/1ioJXolvKUpsxDL9oV8y7iiUVnqZfFdFb/view?usp=sharing" target="_blank" rel="noopener" download>
+                    Scarica
+                </a>
+                <a class="btn btn-secondary" href="highwayracer.html">Gioca Web</a>
+            </div>
+        </div>
+
+        <!-- Retro Rocket Duel -->
+        <div class="card" data-category="download" data-id="rocket-duel" data-title="Retro Rocket Duel" data-desc="Un avvincente duello spaziale tra razzi giocabile anche via browser!" data-url="razzi.html" data-icon="🚀">
+            <button class="fav-btn" onclick="toggleFavorite('rocket-duel')" title="Aggiungi ai preferiti">⭐</button>
+            <span class="badge badge-multi">Multiplayer</span>
+            <div class="card-content">
+                <img src="https://models.spriters-resource.com/media/preview_icons/342/345554.png?updated=1755512855"
+                     alt="Retro Rocket Duel" loading="lazy"
+                     onerror="this.src='https://via.placeholder.com/90'">
+                <h3>Retro Rocket Duel</h3>
+                <p>Un avvincente duello spaziale tra razzi giocabile anche via browser!</p>
+            </div>
+            <div class="btn-group">
+                <a class="btn" href="https://drive.google.com/file/d/1jX7kI3XBOKGrHIvJUL3d1PfVC9qkXD86/view?usp=sharing"
+                   target="_blank" rel="noopener">
+                    Scarica
+                </a>
+                <a class="btn btn-secondary" href="razzi.html">Sfida Web</a>
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <h3>Nessun gioco nei preferiti ⭐</h3>
+            <p>Clicca sulla stellina in alto a sinistra su qualsiasi gioco per salvarlo qui!</p>
+        </div>
+
+    </div>
+</div>
+
+<button class="back-to-top" id="backToTop" onclick="scrollToTop()" aria-label="Torna in alto">↑</button>
+
+<footer>
+    © 2026 · VigoneTech Team · Sala Arcade · Aleprogramm · LoreTnani
+    <button class="secret-egg" onclick="triggerSecret()" title="Secret" aria-label="Secret Egg">🕹️</button>
+</footer>
+
+<script>
+    // --- NOTIFICHE TOAST ---
+    function showToast(message, icon = '✨') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-20px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 2600);
+    }
+
+    // --- EFFETTI SONORI SINTETIZZATI (WEB AUDIO API) ---
+    let soundEnabled = localStorage.getItem('vt_sound') === '1';
+    const soundBtn = document.getElementById('soundBtn');
+    let audioCtx = null;
+
+    function updateSoundIcon() {
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+
+    function playTone(freq = 520, duration = 0.07, type = 'sine') {
+        if (!soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('vt_sound', soundEnabled ? '1' : '0');
+        updateSoundIcon();
+        if (soundEnabled) {
+            playTone(660, 0.1);
+            showToast('Effetti sonori attivati', '🔊');
+        } else {
+            showToast('Effetti sonori disattivati', '🔇');
+        }
+    }
+
+    // --- OROLOGIO LIVE E SALUTO DINAMICO ---
+    function updateClockAndGreeting() {
+        const now = new Date();
+        const hours = now.getHours();
+        const greetingEl = document.getElementById('dynamicGreeting');
+        const clockEl = document.getElementById('liveClock');
+
+        let greet = '🕹️ Benvenuto in Sala Arcade';
+        if (hours >= 5 && hours < 12) greet = '☀️ Buongiorno Giocatore';
+        else if (hours >= 12 && hours < 18) greet = '🌤️ Buon pomeriggio';
+        else greet = '🌙 Sessione Notturna';
+
+        greetingEl.textContent = greet;
+        clockEl.textContent = now.toLocaleTimeString('it-IT');
+    }
+    setInterval(updateClockAndGreeting, 1000);
+    updateClockAndGreeting();
+
+    // --- SELETTORE COLORE ACCENTO ---
+    const accentMenu = document.getElementById('accentMenu');
+    function toggleAccentMenu() {
+        playTone(580, 0.06);
+        accentMenu.classList.toggle('open');
+    }
+
+    function setAccent(primary, primaryDark, accent, name, silent = false) {
+        const root = document.documentElement;
+        root.style.setProperty('--primary', primary);
+        root.style.setProperty('--primary-dark', primaryDark);
+        root.style.setProperty('--accent', accent);
+        root.style.setProperty('--primary-glow', primary + '73');
+        localStorage.setItem('vt_accent', JSON.stringify({ primary, primaryDark, accent, name }));
+        accentMenu.classList.remove('open');
+        if (!silent) {
+            playTone(740, 0.08);
+            showToast(`Colore tema: ${name}`, '🎨');
+        }
+    }
+
+    const savedAccent = JSON.parse(localStorage.getItem('vt_accent') || 'null');
+    if (savedAccent) {
+        setAccent(savedAccent.primary, savedAccent.primaryDark, savedAccent.accent, savedAccent.name, true);
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#accentBtn') && !e.target.closest('#accentMenu')) {
+            accentMenu.classList.remove('open');
+        }
+    });
+
+    // --- GIOCO CASUALE ---
+    function openRandomProject() {
+        playTone(440, 0.06);
+        setTimeout(() => playTone(660, 0.09), 70);
+        const cards = Array.from(document.querySelectorAll('.card'));
+        const chosen = cards[Math.floor(Math.random() * cards.length)];
+        const title = chosen.getAttribute('data-title');
+        const url = chosen.getAttribute('data-url');
+        showToast(`Avvio casuale: ${title}...`, '🎲');
+        setTimeout(() => {
+            window.location.href = url;
+        }, 750);
+    }
+
+    // --- GESTIONE TEMA CHIARO/SCURO ---
+    const htmlElem = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+
+    function applyTheme(theme) {
+        htmlElem.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    }
+
+    const savedTheme = localStorage.getItem('vt_theme');
+    if (savedTheme) {
+        applyTheme(savedTheme);
+    } else {
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(systemPrefersDark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+        const currentTheme = htmlElem.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(newTheme);
+        localStorage.setItem('vt_theme', newTheme);
+        playTone(500, 0.07);
+        showToast(newTheme === 'dark' ? 'Tema Scuro attivato' : 'Tema Chiaro attivato', newTheme === 'dark' ? '🌙' : '☀️');
+    }
+
+    // --- GESTIONE MODALITÀ NATALE ---
+    let isChristmasMode = false;
+    const xmasBtn = document.getElementById('xmasBtn');
+    const xmasLightsContainer = document.getElementById('xmasLights');
+
+    function buildChristmasLights() {
+        xmasLightsContainer.innerHTML = '';
+        const count = Math.floor(window.innerWidth / 45);
+        for (let i = 0; i < count; i++) {
+            const bulb = document.createElement('div');
+            bulb.className = 'light-bulb';
+            xmasLightsContainer.appendChild(bulb);
+        }
+    }
+    buildChristmasLights();
+
+    function applyChristmasMode(active, silent = false) {
+        isChristmasMode = active;
+        document.body.classList.toggle('christmas-mode', active);
+        xmasBtn.classList.toggle('xmas-active', active);
+        initParticles();
+        if (!silent) {
+            playTone(active ? 784 : 392, 0.1);
+            showToast(active ? 'Modalità Natale attivata! ❄️' : 'Modalità Natale disattivata', '🎄');
+        }
+    }
+
+    function toggleChristmas() {
+        const nextState = !isChristmasMode;
+        applyChristmasMode(nextState);
+        localStorage.setItem('vt_xmas', nextState ? '1' : '0');
+    }
+
+    // --- SISTEMA PREFERITI & FILTRI (CON CHIAVE DEDICATA AI GIOCHI) ---
+    let favorites = JSON.parse(localStorage.getItem('vt_games_favorites') || '[]');
+    let currentFilter = 'all';
+
+    function updateFavoriteIcons() {
+        const totalCards = document.querySelectorAll('.card').length;
+        document.getElementById('filterAll').textContent = `Tutti (${totalCards})`;
+        document.getElementById('filterFav').textContent = `⭐ Preferiti (${favorites.length})`;
+
+        document.querySelectorAll('.card').forEach(card => {
+            const id = card.getAttribute('data-id');
+            const btn = card.querySelector('.fav-btn');
+            if (btn) {
+                btn.classList.toggle('is-fav', favorites.includes(id));
+            }
+        });
+    }
+
+    function toggleFavorite(id) {
+        const card = document.querySelector(`.card[data-id="${id}"]`);
+        const title = card ? card.getAttribute('data-title') : 'Gioco';
+        if (favorites.includes(id)) {
+            favorites = favorites.filter(fav => fav !== id);
+            playTone(380, 0.06);
+            showToast(`Rimosso dai preferiti: ${title}`, '☆');
+        } else {
+            favorites.push(id);
+            playTone(720, 0.08);
+            showToast(`Aggiunto ai preferiti: ${title}`, '⭐');
+        }
+        localStorage.setItem('vt_games_favorites', JSON.stringify(favorites));
+        updateFavoriteIcons();
+        if (currentFilter === 'favorites') {
+            applyFilter('favorites');
+        }
+    }
+
+    function applyFilter(filter) {
+        currentFilter = filter;
+        playTone(540, 0.05);
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.classList.toggle('active', pill.getAttribute('data-filter') === filter);
+        });
+
+        let visibleCount = 0;
+        document.querySelectorAll('.card').forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            const id = card.getAttribute('data-id');
+            const match = filter === 'all' || (filter === 'favorites' ? favorites.includes(id) : cat === filter);
+
+            if (match) {
+                card.classList.remove('hidden-card');
+                card.style.animationDelay = `${visibleCount * 0.04}s`;
+                visibleCount++;
+            } else {
+                card.classList.add('hidden-card');
+            }
+        });
+
+        const emptyState = document.getElementById('emptyState');
+        emptyState.style.display = (visibleCount === 0) ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => applyFilter(pill.getAttribute('data-filter')));
+    });
+
+    updateFavoriteIcons();
+
+    // --- COMMAND PALETTE (CTRL + K) ---
+    const cmdOverlay = document.getElementById('cmdOverlay');
+    const cmdInput = document.getElementById('cmdInput');
+    const cmdResults = document.getElementById('cmdResults');
+    let selectedCmdIndex = 0;
+    let filteredCommands = [];
+
+    function getCommandItems() {
+        const items = [];
+        document.querySelectorAll('.card').forEach(card => {
+            items.push({
+                title: card.getAttribute('data-title'),
+                desc: card.getAttribute('data-desc'),
+                icon: card.getAttribute('data-icon') || '🕹️',
+                tag: 'Gioco',
+                action: () => { window.location.href = card.getAttribute('data-url'); }
+            });
+        });
+
+        items.push(
+            {
+                title: 'Torna alla Home Principale',
+                desc: 'Ritorna al portale principale VigoneTech Team',
+                icon: '🏠',
+                tag: 'Navigazione',
+                action: () => { window.location.href = 'index.html'; }
+            },
+            {
+                title: 'Avvia un Gioco Casuale',
+                desc: 'Lasciati sorprendere da un titolo arcade',
+                icon: '🎲',
+                tag: 'Azione',
+                action: () => { closeCmdPalette(); openRandomProject(); }
+            },
+            {
+                title: 'Attiva / Disattiva Modalità Natale',
+                desc: 'Accende le lucine e fa scendere la neve',
+                icon: '🎄',
+                tag: 'Comando',
+                action: () => { toggleChristmas(); closeCmdPalette(); }
+            },
+            {
+                title: 'Cambia Tema Chiaro / Scuro',
+                desc: 'Alterna tra interfaccia Dark e Light',
+                icon: '🌓',
+                tag: 'Comando',
+                action: () => { toggleTheme(); closeCmdPalette(); }
+            },
+            {
+                title: 'Mostra solo i Giochi Preferiti',
+                desc: 'Filtra i titoli salvati con la stellina',
+                icon: '⭐',
+                tag: 'Filtro',
+                action: () => { applyFilter('favorites'); closeCmdPalette(); }
+            }
+        );
+        return items;
+    }
+
+    function openCmdPalette() {
+        playTone(620, 0.06);
+        cmdOverlay.classList.add('open');
+        cmdInput.value = '';
+        selectedCmdIndex = 0;
+        renderCmdResults('');
+        setTimeout(() => cmdInput.focus(), 30);
+    }
+
+    function closeCmdPalette() {
+        cmdOverlay.classList.remove('open');
+    }
+
+    function closeCmdOnBackdrop(e) {
+        if (e.target === cmdOverlay) closeCmdPalette();
+    }
+
+    function renderCmdResults(query) {
+        const q = query.toLowerCase().trim();
+        const allItems = getCommandItems();
+        filteredCommands = allItems.filter(item =>
+            item.title.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q) ||
+            item.tag.toLowerCase().includes(q)
+        );
+
+        if (selectedCmdIndex >= filteredCommands.length) selectedCmdIndex = 0;
+
+        if (filteredCommands.length === 0) {
+            cmdResults.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 14px;">Nessun risultato trovato per "${query}"</div>`;
+            return;
+        }
+
+        cmdResults.innerHTML = filteredCommands.map((item, idx) => `
+            <div class="cmd-item ${idx === selectedCmdIndex ? 'selected' : ''}" data-idx="${idx}">
+                <div class="cmd-item-left">
+                    <div class="cmd-item-icon">${item.icon}</div>
                     <div>
-                        <h3>Snake Game</h3>
-                        <p>Il grande classico arcade rivisitato in chiave moderna.</p>
+                        <div class="cmd-item-title">${item.title}</div>
+                        <div class="cmd-item-desc">${item.desc}</div>
                     </div>
                 </div>
-                <div class="btn-group">
-                    <a class="btn" href="game.html">Gioca Ora</a>
-                </div>
+                <span class="cmd-item-tag">${item.tag}</span>
             </div>
+        `).join('');
 
-            <!-- Retro Highway Racer -->
-            <div class="card" data-category="game" data-id="retro-highway">
-                <span class="badge badge-live">Arcade</span>
-                <div class="card-content">
-                    <img src="https://mariokarttour.com/_nuxt/img/f78440e.png"
-                         alt="Retro Highway Racer" loading="lazy"
-                         onerror="this.src='https://via.placeholder.com/90'">
-                    <div>
-                        <h3>Retro Highway Racer</h3>
-                        <p>Sfreccia sull'autostrada in questo gioco arcade vintage.</p>
-                    </div>
-                </div>
-                <div class="btn-group">
-                    <a class="btn" href="https://drive.google.com/file/d/1ioJXolvKUpsxDL9oV8y7iiUVnqZfFdFb/view?usp=sharing" download>
-                        Scarica
-                    </a>
-                    <a class="btn btn-secondary" href="highwayracer.html">Gioca Web</a>
-                </div>
-            </div>
+        cmdResults.querySelectorAll('.cmd-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.getAttribute('data-idx'), 10);
+                filteredCommands[idx].action();
+            });
+        });
+    }
 
-           
+    cmdInput.addEventListener('input', (e) => {
+        selectedCmdIndex = 0;
+        renderCmdResults(e.target.value);
+    });
 
-            <!-- Retro Rocket Duel -->
-            <div class="card" data-category="game" data-id="rocket-duel">
-                <span class="badge badge-live">Multiplayer</span>
-                <div class="card-content">
-                    <img src="https://models.spriters-resource.com/media/preview_icons/342/345554.png?updated=1755512855"
-                         alt="Retro Rocket Duel" loading="lazy"
-                         onerror="this.src='https://via.placeholder.com/90'">
-                    <div>
-                        <h3>Retro Rocket Duel</h3>
-                        <p>Un avvincente duello spaziale tra razzi giocabile anche via browser!</p>
-                    </div>
-                </div>
-                <div class="btn-group">
-                    <a class="btn" href="https://drive.google.com/file/d/1jX7kI3XBOKGrHIvJUL3d1PfVC9qkXD86/view?usp=sharing"
-                       target="_blank" rel="noopener">
-                        Scarica
-                    </a>
-                    <a class="btn btn-secondary" href="razzi.html">Sfida Web</a>
-                </div>
-            </div>
-        </section>
-    </main>
+    // --- TASTIERA & KONAMI CODE ---
+    const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let konamiIndex = 0;
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === konamiSequence[konamiIndex].toLowerCase()) {
+            konamiIndex++;
+            if (konamiIndex === konamiSequence.length) {
+                konamiIndex = 0;
+                triggerKonamiCelebration();
+            }
+        } else {
+            konamiIndex = 0;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (cmdOverlay.classList.contains('open')) closeCmdPalette();
+            else openCmdPalette();
+        } else if (cmdOverlay.classList.contains('open')) {
+            if (e.key === 'Escape') {
+                closeCmdPalette();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedCmdIndex = (selectedCmdIndex + 1) % filteredCommands.length;
+                renderCmdResults(cmdInput.value);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedCmdIndex = (selectedCmdIndex - 1 + filteredCommands.length) % filteredCommands.length;
+                renderCmdResults(cmdInput.value);
+            } else if (e.key === 'Enter' && filteredCommands[selectedCmdIndex]) {
+                e.preventDefault();
+                filteredCommands[selectedCmdIndex].action();
+            }
+        }
+    });
+
+    let confettiMode = false;
+    function triggerKonamiCelebration() {
+        confettiMode = true;
+        playTone(523, 0.1);
+        setTimeout(() => playTone(659, 0.1), 100);
+        setTimeout(() => playTone(784, 0.2), 200);
+        showToast('🎉 Modalità Party Arcade sbloccata!', '🕹️');
+        setTimeout(() => { confettiMode = false; }, 6000);
+    }
+
+    // --- EFFETTO TILT 3D & GLOW SULLE CARD ---
+    document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -4;
+            const rotateY = ((x - centerX) / centerX) * 4;
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+        });
+    });
+
+    // --- SCROLL TO TOP & BARRA AVANZAMENTO ---
+    const backToTopBtn = document.getElementById('backToTop');
+    const scrollProgress = document.getElementById('scrollProgress');
+
+    window.addEventListener('scroll', () => {
+        backToTopBtn.style.display = window.scrollY > 300 ? 'flex' : 'none';
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        scrollProgress.style.width = `${percent}%`;
+    });
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- ANIMAZIONE CONTATORI ---
+    function animateCounters() {
+        const counters = document.querySelectorAll('.stat-number');
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            let count = 0;
+            const speed = Math.max(1, target / 30);
+            const updateCount = () => {
+                count += speed;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count) + (target === 100 ? '%' : '');
+                    setTimeout(updateCount, 40);
+                } else {
+                    counter.innerText = target + (target === 100 ? '%' : '');
+                }
+            };
+            updateCount();
+        });
+    }
+    window.addEventListener('load', animateCounters);
+
+    // --- ANIMAZIONE CANVAS (PARTICELLE, NEVE & CORIANDOLI) ---
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationFrameId = null;
+    const confettiColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#a855f7'];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        buildChristmasLights();
+    }
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(resizeCanvas, 150);
+    });
+    resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.reset(true);
+        }
+
+        reset(initial = false) {
+            this.x = Math.random() * canvas.width;
+            this.y = initial ? Math.random() * canvas.height : -10;
+            this.confettiColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            
+            if (isChristmasMode || confettiMode) {
+                this.vx = (Math.random() - 0.5) * 0.8;
+                this.vy = Math.random() * 1.5 + 0.8;
+                this.radius = Math.random() * 3 + 1.5;
+                this.wobble = Math.random() * Math.PI * 2;
+            } else {
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+        }
+
+        update() {
+            if (isChristmasMode || confettiMode) {
+                this.wobble += 0.03;
+                this.x += this.vx + Math.sin(this.wobble) * 0.4;
+                this.y += this.vy;
+
+                if (this.y > canvas.height + 10) this.reset(false);
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+            } else {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+        }
+
+        draw(color) {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            if (confettiMode) {
+                ctx.fillStyle = this.confettiColor;
+            } else if (isChristmasMode) {
+                const isLight = htmlElem.getAttribute('data-theme') === 'light';
+                ctx.fillStyle = isLight ? 'rgba(147, 197, 253, 0.85)' : 'rgba(255, 255, 255, 0.85)';
+            } else {
+                ctx.fillStyle = color;
+            }
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        const count = (isChristmasMode || confettiMode) ? 90 : 40;
+        for (let i = 0; i < count; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    if (localStorage.getItem('vt_xmas') === '1') {
+        applyChristmasMode(true, true);
+    } else {
+        initParticles();
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const style = getComputedStyle(document.documentElement);
+        const particleColor = style.getPropertyValue('--particle-color').trim() || 'rgba(139, 92, 246, 0.4)';
+        const lineBase = style.getPropertyValue('--particle-line').trim() || 'rgba(59, 130, 246, 0.12)';
+        
+        for (let i = 0; i < particles.length; i++) {
+            particles[i].update();
+            particles[i].draw(particleColor);
+
+            if (!isChristmasMode && !confettiMode) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = lineBase;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        animationFrameId = requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            cancelAnimationFrame(animationFrameId);
+        } else {
+            animate();
+        }
+    });
+
+    animate();
+
+    function triggerSecret() {
+        window.location.href = 'https://mega.nz/file/21ZjRKxD#SXBncYNwsb9KSLJvDcIhMh2hHSrXAVnngRs4KGcSFh8';
+    }
+</script>
+
 </body>
 </html>
