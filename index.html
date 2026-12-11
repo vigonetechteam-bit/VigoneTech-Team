@@ -84,6 +84,31 @@
             transition: background-color 0.4s ease, color 0.4s ease;
         }
 
+        /* GIF LATERALI RIPETUTE IN MODO CASUALE */
+        .side-gifs {
+            position: fixed;
+            top: 120px;
+            bottom: 80px;
+            width: 84px;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-evenly;
+            gap: 12px;
+            padding: 8px 4px;
+        }
+        .side-gifs.left { left: 6px; }
+        .side-gifs.right { right: 6px; }
+        .side-gifs img {
+            max-width: 76px;
+            max-height: 76px;
+            width: auto;
+            height: auto;
+            border-radius: 8px;
+        }
+
         /* BARRA DI AVANZAMENTO LETTURA */
         .scroll-progress {
             position: fixed;
@@ -690,11 +715,16 @@
             header h1 { font-size: 17px; }
             .kbd-shortcut { display: none; }
             .cards { grid-template-columns: 1fr; }
+            .side-gifs { display: none; }
         }
     </style>
 </head>
 
 <body>
+
+<!-- GIF LATERALI SINISTRA E DESTRA -->
+<div class="side-gifs left" id="sideGifsLeft" aria-hidden="true"></div>
+<div class="side-gifs right" id="sideGifsRight" aria-hidden="true"></div>
 
 <!-- BARRA AVANZAMENTO LETTURA -->
 <div class="scroll-progress" id="scrollProgress"></div>
@@ -914,6 +944,35 @@
 </footer>
 
 <script>
+    // --- GIF LATERALI 1.gif .. 5.gif IN MODO CASUALE E RIPETUTE ---
+    (function populateSideGifs() {
+        const gifFiles = [
+            "images/1.gif",
+            "images/2.gif",
+            "images/3.gif",
+            "images/4.gif",
+            "images/5.gif"
+        ];
+        const leftCol = document.getElementById("sideGifsLeft");
+        const rightCol = document.getElementById("sideGifsRight");
+        const perSide = 8;
+
+        function fillColumn(container) {
+            if (!container) return;
+            container.innerHTML = "";
+            for (let i = 0; i < perSide; i++) {
+                const src = gifFiles[Math.floor(Math.random() * gifFiles.length)];
+                const img = document.createElement("img");
+                img.src = src;
+                img.alt = "";
+                container.appendChild(img);
+            }
+        }
+
+        fillColumn(leftCol);
+        fillColumn(rightCol);
+    })();
+
     // --- NOTIFICHE TOAST ---
     function showToast(message, icon = '✨') {
         const container = document.getElementById('toastContainer');
@@ -1505,3 +1564,4 @@
 
 </body>
 </html>
+```[cite: 3, 5]
