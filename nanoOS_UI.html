@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>NanoOS Control Panel</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #12151c;
+      color: #eef2f7;
+      margin: 0;
+      padding: 24px;
+    }
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #1b202c;
+      border: 1px solid #2d3548;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 { margin-top: 0; font-size: 1.4rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    button {
+      background: #2b354b;
+      color: #fff;
+      border: 1px solid #445375;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:hover { background: #384663; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .primary { background: #2563eb; border-color: #3b82f6; }
+    .primary:hover { background: #1d4ed8; }
+    input[type="number"], input[type="text"] {
+      background: #10141c;
+      color: #fff;
+      border: 1px solid #39435c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+    }
+    #log {
+      background: #0d1017;
+      border: 1px solid #262e40;
+      border-radius: 8px;
+      padding: 12px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+    .hint { color: #9aa6bd; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>NanoOS — Pannello di Controllo (Arduino Nano R4)</h1>
+    <p class="hint">Chiudi o disconnetti il Monitor Seriale di Arduino IDE prima di connetterti da qui.</p>
+
+    <div class="row">
+      <button id="btnConnect" class="primary">Connetti USB Seriale</button>
+      <button id="btnDisconnect" disabled>Disconnetti</button>
+      <span id="statusText" class="hint">Non connesso</span>
+    </div>
+
+    <div class="row">
+      <button class="cmd-btn" data-cmd="led on" disabled>LED On</button>
+      <button class="cmd-btn" data-cmd="led off" disabled>LED Off</button>
+      <button class="cmd-btn" data-cmd="blink on" disabled>Blink On</button>
+      <button class="cmd-btn" data-cmd="blink off" disabled>Blink Off</button>
+      <button class="cmd-btn" data-cmd="fast" disabled>Fast (200ms)</button>
+      <button class="cmd-btn" data-cmd="slow" disabled>Slow (1500ms)</button>
+      <button class="cmd-btn" data-cmd="status" disabled>Status</button>
+      <button class="cmd-btn" data-cmd="uptime" disabled>Uptime</button>
+    </div>
+
+    <div class="row">
+      <input id="speedInput" type="number" min="50" max="60000" value="400" />
+      <button id="btnSpeed" disabled>Imposta Speed (ms)</button>
+    </div>
+
+    <div class="row">
+      <input id="customCmd" type="text" placeholder="Comando libero (es. help)" style="flex:1;" />
+      <button id="btnSend" disabled>Invia</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <script>
+    let port = null;
+    let reader = null;
+    let keepReading = false;
+    let readLoopPromise = null;
+
+    const btnConnect = document.getElementById("btnConnect");
+    const btnDisconnect = document.getElementById("btnDisconnect");
+    const btnSpeed = document.getElementById("btnSpeed");
+    const btnSend = document.getElementById("btnSend");
+    const speedInput = document.getElementById("speedInput");
+    const customCmd = document.getElementById("customCmd");
+    const statusText = document.getElementById("statusText");
+    const logEl = document.getElementById("log");
+    const cmdButtons = document.querySelectorAll(".cmd-btn");
+
+    function appendLog(text) {
+      logEl.textContent += text + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setControlsEnabled(connected) {
+      btnConnect.disabled = connected;
+      btnDisconnect.disabled = !connected;
+      btnSpeed.disabled = !connected;
+      btnSend.disabled = !connected;
+      cmdButtons.forEach(b => (b.disabled = !connected));
+      statusText.textContent = connected ? "Connesso" : "Non connesso";
+    }
+
+    async function sendCommand(cmd) {
+      if (!port || !port.writable) return;
+      const clean = cmd.trim();
+      if (!clean) return;
+      const writer = port.writable.getWriter();
+      const encoder = new TextEncoder();
+      await writer.write(encoder.encode(clean + "\n"));
+      writer.releaseLock();
+      appendLog("> " + clean);
+    }
+
+    async function readLoop() {
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (port && port.readable && keepReading) {
+        reader = port.readable.getReader();
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop();
+              for (const line of lines) {
+                if (line.length > 0) appendLog(line);
+              }
+            }
+          }
+        } catch (err) {
+          if (keepReading) appendLog("[Errore lettura: " + err.message + "]");
+        } finally {
+          reader.releaseLock();
+          reader = null;
+        }
+      }
+    }
+
+    btnConnect.addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        appendLog("[Errore: questo browser non supporta Web Serial. Usa Chrome o Edge.]");
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        keepReading = true;
+        setControlsEnabled(true);
+        appendLog("[Connesso alla porta seriale a 115200 baud]");
+        readLoopPromise = readLoop();
+      } catch (err) {
+        appendLog("[Connessione annullata o non riuscita: " + err.message + "]");
+      }
+    });
+
+    btnDisconnect.addEventListener("click", async () => {
+      keepReading = false;
+      if (reader) {
+        try { await reader.cancel(); } catch (_) {}
+      }
+      if (readLoopPromise) {
+        try { await readLoopPromise; } catch (_) {}
+        readLoopPromise = null;
+      }
+      if (port) {
+        try { await port.close(); } catch (_) {}
+        port = null;
+      }
+      setControlsEnabled(false);
+      appendLog("[Disconnesso]");
+    });
+
+    cmdButtons.forEach(btn => {
+      btn.addEventListener("click", () => sendCommand(btn.dataset.cmd));
+    });
+
+    btnSpeed.addEventListener("click", () => {
+      sendCommand("speed " + speedInput.value);
+    });
+
+    btnSend.addEventListener("click", () => {
+      sendCommand(customCmd.value);
+      customCmd.value = "";
+    });
+
+    customCmd.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        sendCommand(customCmd.value);
+        customCmd.value = "";
+      }
+    });
+  </script>
+</body>
+</html>
